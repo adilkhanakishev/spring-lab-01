@@ -3,6 +3,8 @@ package kz.iitu.springlab.web.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import kz.iitu.springlab.web.Genre;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.time.Instant;
 import java.util.Set;
 
@@ -30,7 +32,10 @@ public record BookResponse(
         boolean archived,
 
         @Schema(description = "Associated tags")
-        Set<String> tags) {
+        Set<String> tags) implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     public BookResponse(Long id, String title, String author, int year, Genre genre, Instant createdAt) {
         this(id, title, author, year, genre, createdAt, false, Set.of());

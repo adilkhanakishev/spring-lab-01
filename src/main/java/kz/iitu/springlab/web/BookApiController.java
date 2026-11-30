@@ -40,10 +40,14 @@ public class BookApiController {
 
     private final BookService service;
     private final BookMapper mapper;
+    private final kz.iitu.springlab.catalog.RecommendationService recommendationService;
 
-    public BookApiController(BookService service, BookMapper mapper) {
+    public BookApiController(BookService service,
+                             BookMapper mapper,
+                             kz.iitu.springlab.catalog.RecommendationService recommendationService) {
         this.service = service;
         this.mapper = mapper;
+        this.recommendationService = recommendationService;
     }
 
     /**
@@ -99,8 +103,7 @@ public class BookApiController {
     })
     @GetMapping("/{id}")
     public ResponseEntity<BookResponse> getById(@PathVariable long id) {
-        BookResponse response = service.findResponseById(id)
-                .orElseThrow(() -> new BookNotFoundException(id));
+        BookResponse response = service.byId(id);
         return ResponseEntity.ok(response);
     }
 
@@ -147,5 +150,43 @@ public class BookApiController {
     public ResponseEntity<Void> delete(@PathVariable long id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * Task 2: Wait elsewhere: @Async.
+     * Variant 2: recommendation refresh.
+     * Dispatches the 2-second background task and returns within milliseconds.
+     */
+    @Operation(summary = "Trigger asynchronous recommendation refresh (Task 2 @Async)")
+    @PostMapping("/{id}/recommendations/refresh")
+    public ResponseEntity<java.util.Map<String, Object>> refreshRecommendations(@PathVariable long id) {
+        long start = System.currentTimeMillis();
+        recommendationService.refreshRecommendations(id);
+        long duration = System.currentTimeMillis() - start;
+        return ResponseEntity.accepted().body(java.util.Map.of(
+                "status", "async-dispatched",
+                "bookId", id,
+                "callerThread", Thread.currentThread().getName(),
+                "timeMs", duration
+        ));
+    }
+
+    /**
+     * Task 2: Self-invocation demonstration (breaks @Async on purpose).
+     * Demonstrates that calling the async method directly without Spring proxy
+     * executes synchronously on the caller thread, taking ~2 seconds.
+     */
+    @Operation(summary = "Trigger recommendation refresh via self-invocation (blocking demo)")
+    @PostMapping("/{id}/recommendations/refresh-self")
+    public ResponseEntity<java.util.Map<String, Object>> refreshRecommendationsSelf(@PathVariable long id) {
+        long start = System.currentTimeMillis();
+        recommendationService.refreshRecommendationsSelfInvocation(id);
+        long duration = System.currentTimeMillis() - start;
+        return ResponseEntity.ok(java.util.Map.of(
+                "status", "self-invocation-sync",
+                "bookId", id,
+                "callerThread", Thread.currentThread().getName(),
+                "timeMs", duration
+        ));
     }
 }

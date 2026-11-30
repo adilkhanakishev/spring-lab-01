@@ -18,7 +18,7 @@ public class SecurityConfiguration {
         http
             .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/login", "/css/**", "/js/**", "/images/**", "/error", "/api/**").permitAll()
+                .requestMatchers("/", "/login", "/css/**", "/js/**", "/images/**", "/error", "/api/**", "/actuator/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/books/**").hasAnyRole("USER", "ADMIN")
                 .requestMatchers("/books/**").hasRole("ADMIN")   // create, edit, delete
                 .requestMatchers("/admin/**").hasRole("ADMIN")

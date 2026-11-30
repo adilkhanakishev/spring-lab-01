@@ -1,0 +1,142 @@
+### =========================================================================
+### Laboratory Work 13: Caching, Asynchrony, Scheduling, and WebFlux
+### Student: Akishev Adilkhan (IS-2406) | Variant 2
+### =========================================================================
+
+### -------------------------------------------------------------------------
+### TASK 1: Spring Cache with Redis (Variant 2: BookService.byId · Redis)
+### -------------------------------------------------------------------------
+
+### 1. First Read: Cache Miss (Logs SQL query to console, caches DTO in Redis)
+GET http://localhost:8080/api/books/1
+Accept: application/json
+
+> {%
+    client.test("Status is 200", function() {
+        client.assert(response.status === 200, "Response status should be 200");
+        client.assert(response.body.id === 1, "Book ID should be 1");
+    });
+%}
+
+### 2. Second Read: Cache Hit (Zero SQL executed! Returned from Redis memory)
+GET http://localhost:8080/api/books/1
+Accept: application/json
+
+> {%
+    client.test("Cache Hit returns fast", function() {
+        client.assert(response.status === 200, "Response status should be 200");
+    });
+%}
+
+### 3. Update Book: Evicts Key from Redis (@CacheEvict(key = "#id"))
+PUT http://localhost:8080/api/books/1
+Content-Type: application/json
+
+{
+  "title": "Spring in Action 6th Edition (Updated)",
+  "author": "Craig Walls",
+  "year": 2023,
+  "genre": "TECHNICAL"
+}
+
+> {%
+    client.test("Status is 200 OK after update", function() {
+        client.assert(response.status === 200, "Status should be 200");
+    });
+%}
+
+### 4. Third Read: Cache Miss (SQL executed again, repopulates Redis with updated title)
+GET http://localhost:8080/api/books/1
+Accept: application/json
+
+> {%
+    client.test("Returns updated title", function() {
+        client.assert(response.status === 200, "Status should be 200");
+        client.assert(response.body.title.includes("Updated"), "Title should be updated");
+    });
+%}
+
+### 5. Inspect Actuator Caches Endpoint
+GET http://localhost:8080/actuator/caches
+Accept: application/json
+
+### 6. Inspect Actuator Health Endpoint
+GET http://localhost:8080/actuator/health
+Accept: application/json
+
+### -------------------------------------------------------------------------
+### TASK 2: @Async Background Processing (Variant 2: recommendation refresh)
+### -------------------------------------------------------------------------
+
+### 7. Trigger Asynchronous Recommendation Refresh (Responds in ~2 ms on async-* thread)
+POST http://localhost:8080/api/books/1/recommendations/refresh
+
+> {%
+    client.test("Async dispatched quickly (< 100ms)", function() {
+        client.assert(response.status === 202, "Status should be 202 Accepted");
+        client.assert(response.body.status === "async-dispatched", "Status should be async-dispatched");
+        client.assert(response.body.timeMs < 100, "Response time should be below 100ms");
+    });
+%}
+
+### 8. Trigger Recommendation Refresh via Self-Invocation (Synchronous demonstration: ~2000 ms)
+POST http://localhost:8080/api/books/1/recommendations/refresh-self
+
+> {%
+    client.test("Self-invocation blocks caller thread (> 1900ms)", function() {
+        client.assert(response.status === 200, "Status should be 200 OK");
+        client.assert(response.body.status === "self-invocation-sync", "Status should indicate self-invocation");
+        client.assert(response.body.timeMs >= 1900, "Execution should take ~2000 ms");
+    });
+%}
+
+### -------------------------------------------------------------------------
+### TASK 4: Platform vs Virtual Threads (Variant 2: delay 250ms, Tomcat pool 20)
+### -------------------------------------------------------------------------
+
+### 9. Slow Controller Endpoint (Platform Thread / Virtual Thread inspection)
+GET http://localhost:8080/api/slow
+Accept: application/json
+
+> {%
+    client.test("Slow endpoint returns thread details", function() {
+        client.assert(response.status === 200, "Status should be 200 OK");
+        client.assert(response.body.ok === true, "Should return ok: true");
+        client.log("Serving Thread: " + response.body.thread);
+    });
+%}
+
+### -------------------------------------------------------------------------
+### TASK 5: Spring WebFlux Reactive Demo (Port 8081, Netty)
+### -------------------------------------------------------------------------
+
+### 10. WebFlux Non-Blocking: Mono.delay (Zero threads blocked, high throughput)
+GET http://localhost:8081/slow
+Accept: application/json
+
+> {%
+    client.test("WebFlux delay returns thread metadata", function() {
+        client.assert(response.status === 200, "Status should be 200 OK");
+        client.assert(response.body.ok === true, "Should be ok: true");
+    });
+%}
+
+### 11. WebFlux Anti-Pattern: Thread.sleep on Event Loop (Collapses throughput)
+GET http://localhost:8081/blocking
+Accept: application/json
+
+> {%
+    client.test("Blocking endpoint on Netty event loop", function() {
+        client.assert(response.status === 200, "Status should be 200 OK");
+    });
+%}
+
+### 12. WebFlux Fix: Offloaded to Schedulers.boundedElastic()
+GET http://localhost:8081/blocking-fixed
+Accept: application/json
+
+> {%
+    client.test("Blocking fixed on boundedElastic thread pool", function() {
+        client.assert(response.status === 200, "Status should be 200 OK");
+    });
+%}

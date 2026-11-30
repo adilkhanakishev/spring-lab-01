@@ -6,5 +6,11 @@ public enum Genre {
     SCIENCE,
     HISTORY,
     BIOGRAPHY,
-    NOVEL
+    NOVEL,
+    TECHNICAL,
+    SYSTEM_DESIGN,
+    DATABASE,
+    ALGORITHMS,
+    ARCHITECTURE,
+    DEVOPS
 }

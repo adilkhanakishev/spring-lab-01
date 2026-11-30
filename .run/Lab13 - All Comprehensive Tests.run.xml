@@ -1,0 +1,12 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Lab13 - All Comprehensive Tests" type="JUnit" factoryName="JUnit">
+    <module name="spring-lab-01" />
+    <option name="PACKAGE_NAME" value="kz.iitu.springlab.lab13" />
+    <option name="MAIN_CLASS_NAME" value="kz.iitu.springlab.lab13.Lab13ComprehensiveTest" />
+    <option name="METHOD_NAME" value="" />
+    <option name="TEST_OBJECT" value="class" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

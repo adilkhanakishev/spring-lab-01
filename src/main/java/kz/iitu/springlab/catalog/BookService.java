@@ -3,6 +3,9 @@ package kz.iitu.springlab.catalog;
 import kz.iitu.springlab.web.Genre;
 import kz.iitu.springlab.web.dto.BookMapper;
 import kz.iitu.springlab.web.dto.BookResponse;
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
@@ -20,6 +23,7 @@ import java.util.stream.Stream;
 
 @Service
 @Transactional
+@CacheConfig(cacheNames = "books")
 public class BookService {
 
     private final BookRepository repository;
@@ -189,6 +193,19 @@ public class BookService {
         return repository.findById(id);
     }
 
+    /**
+     * Task 1: Wait less: a cache.
+     * Caches the DTO (BookResponse), never the JPA entity.
+     * Unless clause prevents caching of null results.
+     */
+    @Cacheable(key = "#id", unless = "#result == null")
+    @Transactional(readOnly = true)
+    public BookResponse byId(long id) {
+        return repository.findById(id)
+                .map(mapper::toResponse)
+                .orElseThrow(() -> new BookNotFoundException(id));
+    }
+
     @Transactional(readOnly = true)
     public Optional<BookResponse> findResponseById(long id) {
         return repository.findById(id).map(mapper::toResponse);
@@ -221,6 +238,10 @@ public class BookService {
         return create(book, authorName);
     }
 
+    /**
+     * Every write path evicts the cached entry for this id.
+     */
+    @CacheEvict(key = "#id")
     @Transactional
     public Book update(long id, Book book, String authorName) {
         Book existing = repository.findById(id)
@@ -249,17 +270,20 @@ public class BookService {
         return existing;
     }
 
+    @CacheEvict(key = "#id")
     @Transactional
     public BookResponse updateResponse(long id, Book book, String authorName) {
         Book updated = update(id, book, authorName);
         return mapper.toResponse(updated);
     }
 
+    @CacheEvict(key = "#id")
     public Book update(long id, Book book) {
         String authorName = book.getAuthor() != null ? book.getAuthor().getName() : null;
         return update(id, book, authorName);
     }
 
+    @CacheEvict(key = "#id")
     @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public void delete(long id) {
