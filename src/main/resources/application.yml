@@ -1,6 +1,46 @@
 spring:
+  profiles:
+    active: lab10
   application:
     name: spring-lab
+  flyway:
+    enabled: false
+  datasource:
+    url: jdbc:postgresql://localhost:5432/springlab
+    username: springlab
+    password: springlab
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Task 1: Redis Cache configuration (Variant 2)
+  cache:
+    type: redis
+    cache-names: books
+    redis:
+      time-to-live: 10m
+      cache-null-values: false
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  # Task 2: Async thread pool executor
+  task:
+    execution:
+      thread-name-prefix: async-
+      pool:
+        core-size: 4
+        max-size: 8
+        queue-capacity: 50
+    # Task 3: Scheduling thread name prefix
+    scheduling:
+      thread-name-prefix: sched-
 
 server:
   port: 8080
@@ -21,9 +61,10 @@ app:
 logging:
   level:
     kz.iitu: INFO
+    org.hibernate.SQL: debug
 
 management:
   endpoints:
     web:
       exposure:
-        include: health,env,configprops,conditions
+        include: health,caches,env,configprops,conditions,metrics,info
