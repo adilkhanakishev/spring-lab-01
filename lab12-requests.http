@@ -1,0 +1,82 @@
+### ==============================================================================
+### LAB 12 - TESTING SPRING APPLICATIONS: TASK MANAGEMENT REST API
+### IntelliJ IDEA HTTP Client Requests
+### ==============================================================================
+
+### 1. List all tasks (expect 200 OK)
+GET http://localhost:8080/api/tasks
+Accept: application/json
+
+### 2. Create a new task (expect 201 Created with Location header)
+POST http://localhost:8080/api/tasks
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Complete Spring Testing Lab 12",
+  "completed": false
+}
+
+### 3. Create another completed task
+POST http://localhost:8080/api/tasks
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Verify Mockito Stubbing & Interactions",
+  "completed": true
+}
+
+### 4. Create task with invalid payload (empty title -> expect 400 Bad Request)
+POST http://localhost:8080/api/tasks
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "",
+  "completed": false
+}
+
+### 5. Get task by ID (expect 200 OK)
+GET http://localhost:8080/api/tasks/1
+Accept: application/json
+
+### 6. Get non-existent task by ID (expect 404 Not Found)
+GET http://localhost:8080/api/tasks/9999
+Accept: application/json
+
+### 7. Filter tasks by completion status (completed=true -> expect 200 OK)
+GET http://localhost:8080/api/tasks?completed=true
+Accept: application/json
+
+### 8. Filter tasks by completion status (completed=false -> expect 200 OK)
+GET http://localhost:8080/api/tasks?completed=false
+Accept: application/json
+
+### 9. Search tasks by title keyword (expect 200 OK)
+GET http://localhost:8080/api/tasks?search=Testing
+Accept: application/json
+
+### 10. Additional Challenge: Paged task list with sorting (expect 200 OK)
+GET http://localhost:8080/api/tasks?page=0&size=5&sort=title,asc
+Accept: application/json
+
+### 11. Additional Challenge: Dedicated paged endpoint (expect 200 OK)
+GET http://localhost:8080/api/tasks/paged?page=0&size=10&sort=createdAt,desc
+Accept: application/json
+
+### 12. Update task completion status (PATCH /status -> expect 200 OK)
+PATCH http://localhost:8080/api/tasks/1/status
+Content-Type: application/json
+Accept: application/json
+
+{
+  "completed": true
+}
+
+### 13. Delete task by ID (expect 204 No Content)
+DELETE http://localhost:8080/api/tasks/1
+
+### 14. Verify deletion (expect 404 Not Found)
+GET http://localhost:8080/api/tasks/1
+Accept: application/json
