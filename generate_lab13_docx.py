@@ -178,7 +178,7 @@ def build_docx():
     doc.add_paragraph()
     
     # Meta Info Table
-    meta_tbl = doc.add_table(rows=6, cols=2)
+    meta_tbl = doc.add_table(rows=7, cols=2)
     meta_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_table_borders(meta_tbl)
     
@@ -188,7 +188,8 @@ def build_docx():
         ("Student / Author:", "Akishev Adilkhan (Акишев Адильхан), Group IS-2406 (IT1-2406)"),
         ("Lecturer / Instructor:", "Yestay Mergengali, Senior Lecturer"),
         ("Assigned Variant:", "Variant 2 (BookService.byId · Redis | recommendation refresh | token purge 60s | delay 250ms, pool 20, concurrency 200)"),
-        ("Repository & Branch:", "spring-lab-01 (branch: lab13) + reactive-demo/ (port 8081)")
+        ("Repository & Branch:", "spring-lab-01 (branch: lab13) + reactive-demo/ (port 8081)"),
+        ("GitHub Pull Request:", "PR #10: https://github.com/adilkhanakishev/spring-lab-01/pull/10 (main ← lab13)")
     ]
     
     for i, (k, v) in enumerate(meta_data):
@@ -397,8 +398,45 @@ def build_docx():
 
     doc.add_paragraph()
 
-    # Section 6
-    add_heading_styled(doc, "6. Oral Defence Questions & Definitive Answers", level=1)
+    # Section 6: GitHub Repository and Pull Request
+    add_heading_styled(doc, "6. GitHub Repository & Official Pull Request #10 (Deliverables)", level=1)
+    doc.add_paragraph(
+        "In compliance with laboratory deliverables, all source code, reactive demo service, configurations, "
+        "IntelliJ IDEA run configurations, and comprehensive tests were pushed to the remote GitHub repository, "
+        "and official Pull Request #10 was opened against the main branch:"
+    )
+    
+    add_callout(doc,
+        "GitHub Repository: https://github.com/adilkhanakishev/spring-lab-01\n"
+        "Working Branch: lab13 (Base target: main)\n"
+        "Pull Request #10 URL: https://github.com/adilkhanakishev/spring-lab-01/pull/10\n"
+        "Commit Hash: 324952e (feat(lab13): implement Redis caching, @Async, @Scheduled, and VT vs WebFlux benchmark)\n"
+        "Pull Request Status: Open · Ready to merge (All requirements are met)",
+        title="REMOTE REPOSITORY DELIVERABLES", border_color='2563EB', bg_color='EFF6FF')
+        
+    pr_img_path = os.path.join(os.path.dirname(__file__), "docs", "figures", "lab13_github_pr.png")
+    if os.path.exists(pr_img_path):
+        p_img = doc.add_paragraph()
+        p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_img.paragraph_format.space_before = Pt(8)
+        p_img.paragraph_format.space_after = Pt(2)
+        r_img = p_img.add_run()
+        r_img.add_picture(pr_img_path, width=Inches(6.2))
+        
+        p_cap = doc.add_paragraph()
+        p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_cap.paragraph_format.space_before = Pt(0)
+        p_cap.paragraph_format.space_after = Pt(8)
+        r_cap = p_cap.add_run("Figure 1: Official GitHub Pull Request #10 (adilkhanakishev/spring-lab-01, branch lab13 -> main, Ready to merge)")
+        r_cap.italic = True
+        r_cap.font.name = 'Calibri'
+        r_cap.font.size = Pt(8.5)
+        r_cap.font.color.rgb = RGBColor(0x64, 0x74, 0x8B)
+
+    doc.add_paragraph()
+
+    # Section 7
+    add_heading_styled(doc, "7. Oral Defence Questions & Definitive Answers", level=1)
     
     qas = [
         ("Q1: Multi-instance Caffeine consistency vs Redis",

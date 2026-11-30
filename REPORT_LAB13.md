@@ -14,6 +14,8 @@
 - **Load test parameters:** Delay = 250 ms · Tomcat pool = 20 · Concurrency = 200  
 **Repository Directory:** `C:\Users\Asus\Desktop\spring-lab-01`  
 **Git Branch:** `lab13`  
+**GitHub Repository:** [https://github.com/adilkhanakishev/spring-lab-01](https://github.com/adilkhanakishev/spring-lab-01)  
+**Pull Request:** [https://github.com/adilkhanakishev/spring-lab-01/pull/10](https://github.com/adilkhanakishev/spring-lab-01/pull/10) (PR #10: `main` ← `lab13`)  
 
 ---
 
@@ -491,7 +493,21 @@ The empirical measurement of **62.94 req/s** perfectly matches the predicted mat
 
 ---
 
-## 11. Conclusion
+## 11. GitHub Repository and Pull Request Verification (Deliverables)
+
+Барлық орындалған кодтар, конфигурациялар, тестілер және реактивті микросервис қашықтағы GitHub репозиторийіне сәтті жіберіліп, ресми Pull Request #10 ашылды:
+- **GitHub репозиторийі:** [https://github.com/adilkhanakishev/spring-lab-01](https://github.com/adilkhanakishev/spring-lab-01)
+- **Жұмыс тармағы (Branch):** `lab13`
+- **Мақсатты тармақ (Target branch):** `main`
+- **Ресми Pull Request №10 сілтемесі:** [https://github.com/adilkhanakishev/spring-lab-01/pull/10](https://github.com/adilkhanakishev/spring-lab-01/pull/10)
+- **Коммит:** `324952e` (*feat(lab13): implement Redis caching, @Async, @Scheduled, and VT vs WebFlux benchmark*)
+- **Статусы:** `Open` / `Ready to merge`
+
+![GitHub-тағы ресми Pull Request #10 (lab13 -> main)](docs/figures/lab13_github_pr.png)
+
+---
+
+## 12. Conclusion
 
 Laboratory work 13 provided an end-to-end practical demonstration of throughput optimization techniques in modern Spring Boot:
 - Implementing **Spring Cache with Redis** reduced repeated database read overhead to zero SQL executions while ensuring instant cache invalidation upon entity mutation.
